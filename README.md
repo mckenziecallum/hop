@@ -126,19 +126,6 @@ systemctl --user enable hop
 systemctl --user start hop
 ```
 
-## Docker (Alternative)
-
-If you prefer containers:
-
-```bash
-docker run -d \
-  --name hop \
-  -p 8111:8111 \
-  -v ~/.hop:/data \
-  --restart unless-stopped \
-  ghcr.io/mckenziecallum/hop:latest
-```
-
 ## Development
 
 ```bash

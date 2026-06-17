@@ -6,7 +6,6 @@ on:
 
 permissions:
   contents: write
-  packages: write
 
 jobs:
   release:
@@ -62,12 +61,3 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push Docker image
-        if: steps.version.outputs.skip != 'true'
-        run: |
-          VERSION=${{ steps.version.outputs.new_version }}
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-          docker build --build-arg VERSION=${VERSION#v} -t ghcr.io/mckenziecallum/hop:${VERSION} -t ghcr.io/mckenziecallum/hop:latest .
-          docker push ghcr.io/mckenziecallum/hop:${VERSION}
-          docker push ghcr.io/mckenziecallum/hop:latest
