@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>hop - create link</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center">
+    <div class="max-w-lg w-full mx-auto p-8">
+        <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
+            <h1 class="text-xl font-bold mb-6">Create Link</h1>
+            <form action="/ui/create" method="POST">
+                <div class="mb-4">
+                    <label for="keyword" class="block text-sm text-gray-400 mb-1">Keyword</label>
+                    <input type="text" id="keyword" name="keyword" value="{{.Keyword}}" required placeholder="travel" class="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded-lg text-gray-100 focus:border-amber-400 focus:outline-none font-mono">
+                </div>
+                <div class="mb-4">
+                    <label for="url" class="block text-sm text-gray-400 mb-1">URL</label>
+                    <input type="url" id="url" name="url" required placeholder="https://..." class="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded-lg text-gray-100 focus:border-amber-400 focus:outline-none">
+                    <p class="text-xs text-gray-500 mt-1">Use {1}, {2}, etc. for parameters. Example: https://jira.com/browse/{1}</p>
+                </div>
+                <div class="mb-6">
+                    <label for="profile_id" class="block text-sm text-gray-400 mb-1">Profile</label>
+                    <select id="profile_id" name="profile_id" class="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded-lg text-gray-100 focus:border-amber-400 focus:outline-none">
+                        {{range .Profiles}}
+                        <option value="{{.ID}}">{{.Name}}</option>
+                        {{end}}
+                    </select>
+                </div>
+                <div class="flex gap-3">
+                    <a href="/ui/" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors text-center flex-1">Cancel</a>
+                    <button type="submit" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-gray-900 font-semibold rounded-lg transition-colors flex-1">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

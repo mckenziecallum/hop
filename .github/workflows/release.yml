@@ -1,0 +1,110 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Determine version bump
+        id: version
+        run: |
+          # Get latest tag
+          LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
+          echo "latest_tag=$LATEST_TAG" >> $GITHUB_OUTPUT
+
+          # Parse current version
+          VERSION=${LATEST_TAG#v}
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
+
+          # Determine bump from conventional commits since last tag
+          COMMITS=$(git log "$LATEST_TAG"..HEAD --pretty=format:"%s" 2>/dev/null || git log --pretty=format:"%s")
+
+          if echo "$COMMITS" | grep -qE "^feat(\(.+\))?!:|BREAKING CHANGE"; then
+            MAJOR=$((MAJOR + 1))
+            MINOR=0
+            PATCH=0
+          elif echo "$COMMITS" | grep -qE "^feat(\(.+\))?:"; then
+            MINOR=$((MINOR + 1))
+            PATCH=0
+          elif echo "$COMMITS" | grep -qE "^fix(\(.+\))?:"; then
+            PATCH=$((PATCH + 1))
+          else
+            echo "skip=true" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          NEW_VERSION="v${MAJOR}.${MINOR}.${PATCH}"
+          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
+          echo "skip=false" >> $GITHUB_OUTPUT
+
+      - name: Build binaries
+        if: steps.version.outputs.skip != 'true'
+        run: |
+          VERSION=${{ steps.version.outputs.new_version }}
+          LDFLAGS="-s -w -X github.com/mckenziecallum/hop/cmd.Version=${VERSION#v}"
+          
+          platforms=(
+            "darwin/amd64"
+            "darwin/arm64"
+            "linux/amd64"
+            "linux/arm64"
+          )
+          
+          mkdir -p dist
+          for platform in "${platforms[@]}"; do
+            OS="${platform%/*}"
+            ARCH="${platform#*/}"
+            OUTPUT="dist/hop_${OS}_${ARCH}"
+            GOOS=$OS GOARCH=$ARCH CGO_ENABLED=1 go build -ldflags "$LDFLAGS" -o "$OUTPUT" .
+            # CGO is needed for sqlite3. Use cross-compilation images if needed.
+          done
+
+      - name: Build with cross-compilation
+        if: steps.version.outputs.skip != 'true'
+        run: |
+          VERSION=${{ steps.version.outputs.new_version }}
+          LDFLAGS="-s -w -X github.com/mckenziecallum/hop/cmd.Version=${VERSION#v}"
+          
+          mkdir -p dist
+          
+          # Build natively (linux/amd64)
+          CGO_ENABLED=1 GOOS=linux GOARCH=amd64 go build -ldflags "$LDFLAGS" -o dist/hop_linux_amd64 .
+          
+          # For other platforms, use modernc sqlite (pure Go) or cross-compile
+          # Using modernc as fallback - but we use mattn/go-sqlite3 so we need CGO
+          # For now, build what we can natively
+          echo "Note: Cross-platform builds with CGO require additional setup"
+
+      - name: Create release
+        if: steps.version.outputs.skip != 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.new_version }}
+          generate_release_notes: true
+          files: dist/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        if: steps.version.outputs.skip != 'true'
+        run: |
+          VERSION=${{ steps.version.outputs.new_version }}
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker build -t ghcr.io/mckenziecallum/hop:${VERSION} -t ghcr.io/mckenziecallum/hop:latest .
+          docker push ghcr.io/mckenziecallum/hop:${VERSION}
+          docker push ghcr.io/mckenziecallum/hop:latest

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>hop - not found</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center">
+    <div class="max-w-lg w-full mx-auto p-8">
+        <div class="text-center mb-8">
+            <h1 class="text-2xl font-bold text-gray-100 mb-2">No link found for <span class="text-amber-400">"{{.Keyword}}"</span></h1>
+            {{if .Similar}}
+            <p class="text-gray-400 mb-4">Did you mean:</p>
+            <div class="flex flex-wrap gap-2 justify-center mb-6">
+                {{range .Similar}}
+                <a href="/s/{{.Keyword}}" class="px-3 py-1 bg-gray-800 hover:bg-gray-700 rounded-lg text-amber-400 border border-gray-700 transition-colors">{{.Keyword}}</a>
+                {{end}}
+            </div>
+            {{end}}
+        </div>
+
+        <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
+            <h2 class="text-lg font-semibold mb-4">Create "{{.Keyword}}"</h2>
+            <form action="/ui/create" method="POST">
+                <input type="hidden" name="keyword" value="{{.Keyword}}">
+                <div class="mb-4">
+                    <label for="url" class="block text-sm text-gray-400 mb-1">URL</label>
+                    <input type="url" id="url" name="url" required placeholder="https://..." class="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded-lg text-gray-100 focus:border-amber-400 focus:outline-none">
+                </div>
+                <div class="mb-4">
+                    <label for="profile_id" class="block text-sm text-gray-400 mb-1">Profile</label>
+                    <select id="profile_id" name="profile_id" class="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded-lg text-gray-100 focus:border-amber-400 focus:outline-none">
+                        {{range .Profiles}}
+                        {{if .Active}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+                        {{end}}
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-2 bg-amber-500 hover:bg-amber-600 text-gray-900 font-semibold rounded-lg transition-colors">Create Link</button>
+            </form>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="/ui/" class="text-gray-500 hover:text-gray-300 text-sm">← Manage all links</a>
+        </div>
+    </div>
+</body>
+</html>
