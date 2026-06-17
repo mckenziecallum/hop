@@ -116,22 +116,27 @@ var updateCmd = &cobra.Command{
 
 		// Write to temp file
 		execPath, _ := os.Executable()
-		tmpPath := execPath + ".new"
-		f, err := os.OpenFile(tmpPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0755)
+		tmpFile, err := os.CreateTemp("", "hop-update-*")
 		if err != nil {
 			return fmt.Errorf("creating temp file: %w", err)
 		}
-		if _, err := io.Copy(f, binResp.Body); err != nil {
-			f.Close()
+		tmpPath := tmpFile.Name()
+		if _, err := io.Copy(tmpFile, binResp.Body); err != nil {
+			tmpFile.Close()
 			os.Remove(tmpPath)
 			return fmt.Errorf("writing binary: %w", err)
 		}
-		f.Close()
+		tmpFile.Close()
+		os.Chmod(tmpPath, 0755)
 
-		// Replace current binary
+		// Replace current binary — try direct move, fall back to sudo
 		if err := os.Rename(tmpPath, execPath); err != nil {
-			os.Remove(tmpPath)
-			return fmt.Errorf("replacing binary: %w", err)
+			// Rename failed (cross-device or permission denied), try sudo mv
+			out, mvErr := exec.Command("sudo", "mv", tmpPath, execPath).CombinedOutput()
+			if mvErr != nil {
+				os.Remove(tmpPath)
+				return fmt.Errorf("replacing binary (tried sudo): %s %w", string(out), mvErr)
+			}
 		}
 
 		fmt.Printf("✓ Updated to %s\n", release.TagName)
