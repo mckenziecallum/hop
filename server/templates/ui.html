@@ -4,68 +4,144 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>hop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    mono: ['JetBrains Mono', 'monospace'],
+                    sans: ['Outfit', 'sans-serif'],
+                },
+                colors: {
+                    surface: { 900: '#0a0a0b', 800: '#111113', 700: '#1a1a1d', 600: '#2a2a2e' },
+                    accent: { DEFAULT: '#ff6b35', dim: '#ff6b3520', glow: '#ff6b3540' },
+                    mint: { DEFAULT: '#4ade80', dim: '#4ade8020' },
+                }
+            }
+        }
+    }
+    </script>
+    <style>
+        body { background: #0a0a0b; }
+        .grain {
+            position: fixed; inset: 0; pointer-events: none; opacity: 0.03; z-index: 9999;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+        .scanline {
+            position: fixed; inset: 0; pointer-events: none; z-index: 9998; opacity: 0.02;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.03) 2px, rgba(255,255,255,0.03) 4px);
+        }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+        .fade-up { animation: fadeUp 0.4s ease-out both; }
+        .slide-in { animation: slideIn 0.3s ease-out both; }
+        .link-row { animation: fadeUp 0.3s ease-out both; }
+        .link-row:nth-child(1) { animation-delay: 0.05s; }
+        .link-row:nth-child(2) { animation-delay: 0.08s; }
+        .link-row:nth-child(3) { animation-delay: 0.11s; }
+        .link-row:nth-child(4) { animation-delay: 0.14s; }
+        .link-row:nth-child(5) { animation-delay: 0.17s; }
+        .link-row:nth-child(6) { animation-delay: 0.20s; }
+        .link-row:nth-child(7) { animation-delay: 0.23s; }
+        .link-row:nth-child(8) { animation-delay: 0.26s; }
+        .glow-border { box-shadow: inset 0 0 0 1px rgba(255,107,53,0.15), 0 0 20px rgba(255,107,53,0.05); }
+        .kbd { 
+            display: inline-block; padding: 2px 6px; font-size: 11px; 
+            background: #1a1a1d; border: 1px solid #2a2a2e; border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace; color: #888;
+        }
+    </style>
 </head>
-<body class="bg-gray-900 text-gray-100 min-h-screen">
-    <div class="max-w-4xl mx-auto p-6">
-        <header class="flex items-center justify-between mb-8">
-            <h1 class="text-2xl font-bold">hop</h1>
-            <div class="flex gap-2">
-                <a href="/api/export" class="px-3 py-1.5 text-sm bg-gray-800 hover:bg-gray-700 rounded-lg border border-gray-700 transition-colors">Export</a>
-                <a href="/ui/create" class="px-3 py-1.5 text-sm bg-amber-500 hover:bg-amber-600 text-gray-900 font-semibold rounded-lg transition-colors">+ New Link</a>
+<body class="text-gray-200 min-h-screen font-sans">
+    <div class="grain"></div>
+    <div class="scanline"></div>
+
+    <div class="max-w-5xl mx-auto px-6 py-10">
+        <!-- Header -->
+        <header class="flex items-end justify-between mb-12 fade-up">
+            <div>
+                <h1 class="text-4xl font-extrabold tracking-tight text-white">hop<span class="text-accent">.</span></h1>
+                <p class="text-sm text-gray-500 font-mono mt-1">personal link shortener</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="/api/export" class="px-4 py-2 text-sm font-mono text-gray-400 hover:text-white border border-surface-600 hover:border-gray-500 rounded-md transition-all duration-200">
+                    ↓ export
+                </a>
+                <a href="/ui/create" class="group px-4 py-2 text-sm font-mono font-medium bg-accent text-surface-900 rounded-md hover:shadow-lg hover:shadow-accent/20 transition-all duration-200">
+                    + new
+                </a>
             </div>
         </header>
 
         <!-- Profiles -->
-        <section class="mb-6">
-            <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-3">Profiles</h2>
-            <div class="flex flex-wrap gap-2" id="profiles">
+        <section class="mb-8 fade-up" style="animation-delay: 0.1s">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="text-[11px] font-mono uppercase tracking-[0.2em] text-gray-500">profiles</span>
+                <div class="flex-1 h-px bg-surface-600"></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
                 {{range .Profiles}}
-                <button onclick="toggleProfile('{{.Name}}')" class="px-3 py-1.5 rounded-lg text-sm border transition-colors {{if .Active}}bg-amber-500/20 border-amber-500 text-amber-400{{else}}bg-gray-800 border-gray-700 text-gray-500{{end}}">
-                    {{.Name}} {{if .Active}}✓{{end}}
+                <button onclick="toggleProfile('{{.Name}}')" 
+                    class="group relative px-4 py-2 rounded-md text-sm font-mono transition-all duration-200 
+                    {{if .Active}}bg-accent/10 border border-accent/30 text-accent hover:bg-accent/20{{else}}bg-surface-700 border border-surface-600 text-gray-500 hover:text-gray-300 hover:border-gray-500{{end}}">
+                    <span class="{{if .Active}}opacity-100{{else}}opacity-50{{end}}">{{.Name}}</span>
+                    {{if .Active}}<span class="ml-1.5 inline-block w-1.5 h-1.5 rounded-full bg-accent animate-pulse"></span>{{end}}
                 </button>
                 {{end}}
-                <button onclick="createProfile()" class="px-3 py-1.5 rounded-lg text-sm border border-dashed border-gray-600 text-gray-500 hover:text-gray-300 hover:border-gray-400 transition-colors">+ Profile</button>
+                <button onclick="createProfile()" 
+                    class="px-4 py-2 rounded-md text-sm font-mono border border-dashed border-surface-600 text-gray-600 hover:text-accent hover:border-accent/40 transition-all duration-200">
+                    +
+                </button>
             </div>
         </section>
 
-        <!-- Filter -->
-        <div class="mb-4">
-            <input type="text" id="filter" placeholder="Filter links..." oninput="filterLinks()" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:border-amber-400 focus:outline-none">
+        <!-- Search -->
+        <div class="mb-6 fade-up" style="animation-delay: 0.15s">
+            <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600 font-mono text-sm">›</span>
+                <input type="text" id="filter" placeholder="filter..." oninput="filterLinks()" 
+                    class="w-full pl-8 pr-4 py-3 bg-surface-800 border border-surface-600 rounded-lg text-gray-100 font-mono text-sm placeholder:text-gray-600 focus:border-accent/50 focus:outline-none focus:shadow-lg focus:shadow-accent/5 transition-all duration-200">
+                <span class="absolute right-4 top-1/2 -translate-y-1/2"><span class="kbd">/</span></span>
+            </div>
         </div>
 
-        <!-- Links Table -->
-        <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
-            <table class="w-full">
-                <thead>
-                    <tr class="border-b border-gray-700">
-                        <th class="text-left px-4 py-3 text-sm font-semibold text-gray-400">Keyword</th>
-                        <th class="text-left px-4 py-3 text-sm font-semibold text-gray-400">URL</th>
-                        <th class="text-left px-4 py-3 text-sm font-semibold text-gray-400">Profile</th>
-                        <th class="px-4 py-3 text-sm font-semibold text-gray-400 w-20"></th>
-                    </tr>
-                </thead>
-                <tbody id="links-table">
+        <!-- Links -->
+        <div class="fade-up" style="animation-delay: 0.2s">
+            <div class="bg-surface-800 rounded-xl border border-surface-600 overflow-hidden glow-border">
+                {{if .Links}}
+                <div class="divide-y divide-surface-600/50">
                     {{range .Links}}
-                    <tr class="border-b border-gray-700/50 hover:bg-gray-750 link-row" data-keyword="{{.Keyword}}" data-profile="{{.Profile}}">
-                        <td class="px-4 py-3">
-                            <a href="/s/{{.Keyword}}" class="text-amber-400 font-mono hover:underline">{{.Keyword}}</a>
-                        </td>
-                        <td class="px-4 py-3 text-gray-300 text-sm truncate max-w-xs">{{.URL}}</td>
-                        <td class="px-4 py-3">
-                            <span class="px-2 py-0.5 text-xs rounded bg-gray-700 text-gray-300">{{.Profile}}</span>
-                        </td>
-                        <td class="px-4 py-3 text-right">
-                            <button onclick="deleteLink({{.ID}})" class="text-gray-500 hover:text-red-400 text-sm transition-colors">✕</button>
-                        </td>
-                    </tr>
+                    <div class="link-row group flex items-center px-5 py-4 hover:bg-surface-700/50 transition-colors duration-150" data-keyword="{{.Keyword}}" data-profile="{{.Profile}}">
+                        <a href="/s/{{.Keyword}}" class="flex-none w-40">
+                            <span class="font-mono font-medium text-accent group-hover:underline decoration-accent/40 underline-offset-4">{{.Keyword}}</span>
+                        </a>
+                        <span class="flex-1 text-sm text-gray-400 font-mono truncate pr-4">{{.URL}}</span>
+                        <span class="flex-none px-2.5 py-1 text-[11px] font-mono rounded bg-surface-700 text-gray-500 border border-surface-600 mr-4">{{.Profile}}</span>
+                        <button onclick="deleteLink({{.ID}})" 
+                            class="flex-none opacity-0 group-hover:opacity-100 text-gray-600 hover:text-red-400 transition-all duration-200 text-sm font-mono">
+                            rm
+                        </button>
+                    </div>
                     {{end}}
-                    {{if not .Links}}
-                    <tr><td colspan="4" class="px-4 py-8 text-center text-gray-500">No links yet. <a href="/ui/create" class="text-amber-400 hover:underline">Create one</a>.</td></tr>
-                    {{end}}
-                </tbody>
-            </table>
+                </div>
+                {{else}}
+                <div class="py-16 text-center">
+                    <p class="text-gray-600 font-mono text-sm mb-3">no links yet</p>
+                    <a href="/ui/create" class="text-accent font-mono text-sm hover:underline underline-offset-4">create your first →</a>
+                </div>
+                {{end}}
+            </div>
         </div>
+
+        <!-- Footer -->
+        <footer class="mt-12 pt-6 border-t border-surface-700 flex items-center justify-between fade-up" style="animation-delay: 0.3s">
+            <span class="text-[11px] font-mono text-gray-600">{{len .Links}} links across {{len .Profiles}} profiles</span>
+            <span class="text-[11px] font-mono text-gray-700">hop</span>
+        </footer>
     </div>
 
     <script>
@@ -97,6 +173,14 @@
         if (!confirm('Delete this link?')) return;
         fetch('/api/links/' + id, { method: 'DELETE' }).then(() => location.reload());
     }
+
+    // Keyboard shortcut: / to focus filter
+    document.addEventListener('keydown', e => {
+        if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+            e.preventDefault();
+            document.getElementById('filter').focus();
+        }
+    });
     </script>
 </body>
 </html>

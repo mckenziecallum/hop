@@ -3,36 +3,87 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>hop - create link</title>
+    <title>hop — new link</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    mono: ['JetBrains Mono', 'monospace'],
+                    sans: ['Outfit', 'sans-serif'],
+                },
+                colors: {
+                    surface: { 900: '#0a0a0b', 800: '#111113', 700: '#1a1a1d', 600: '#2a2a2e' },
+                    accent: { DEFAULT: '#ff6b35', dim: '#ff6b3520', glow: '#ff6b3540' },
+                }
+            }
+        }
+    }
+    </script>
+    <style>
+        body { background: #0a0a0b; }
+        .grain {
+            position: fixed; inset: 0; pointer-events: none; opacity: 0.03; z-index: 9999;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-up { animation: fadeUp 0.5s ease-out both; }
+        .glow-border { box-shadow: inset 0 0 0 1px rgba(255,107,53,0.15), 0 0 30px rgba(255,107,53,0.05); }
+    </style>
 </head>
-<body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center">
-    <div class="max-w-lg w-full mx-auto p-8">
-        <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
-            <h1 class="text-xl font-bold mb-6">Create Link</h1>
-            <form action="/ui/create" method="POST">
-                <div class="mb-4">
-                    <label for="keyword" class="block text-sm text-gray-400 mb-1">Keyword</label>
-                    <input type="text" id="keyword" name="keyword" value="{{.Keyword}}" required placeholder="travel" class="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded-lg text-gray-100 focus:border-amber-400 focus:outline-none font-mono">
+<body class="text-gray-200 min-h-screen font-sans flex items-center justify-center">
+    <div class="grain"></div>
+
+    <div class="max-w-lg w-full mx-auto px-6 py-12">
+        <div class="fade-up">
+            <div class="bg-surface-800 rounded-xl p-8 border border-surface-600 glow-border">
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-8">
+                    <h1 class="text-2xl font-bold text-white font-sans">new link<span class="text-accent">.</span></h1>
+                    <a href="/ui/" class="font-mono text-sm text-gray-600 hover:text-accent transition-colors">esc</a>
                 </div>
-                <div class="mb-4">
-                    <label for="url" class="block text-sm text-gray-400 mb-1">URL</label>
-                    <input type="url" id="url" name="url" required placeholder="https://..." class="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded-lg text-gray-100 focus:border-amber-400 focus:outline-none">
-                    <p class="text-xs text-gray-500 mt-1">Use {1}, {2}, etc. for parameters. Example: https://jira.com/browse/{1}</p>
-                </div>
-                <div class="mb-6">
-                    <label for="profile_id" class="block text-sm text-gray-400 mb-1">Profile</label>
-                    <select id="profile_id" name="profile_id" class="w-full px-3 py-2 bg-gray-900 border border-gray-600 rounded-lg text-gray-100 focus:border-amber-400 focus:outline-none">
-                        {{range .Profiles}}
-                        <option value="{{.ID}}">{{.Name}}</option>
-                        {{end}}
-                    </select>
-                </div>
-                <div class="flex gap-3">
-                    <a href="/ui/" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors text-center flex-1">Cancel</a>
-                    <button type="submit" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-gray-900 font-semibold rounded-lg transition-colors flex-1">Create</button>
-                </div>
-            </form>
+
+                <form action="/ui/create" method="POST" class="space-y-5">
+                    <!-- Keyword -->
+                    <div>
+                        <label for="keyword" class="block text-[11px] font-mono uppercase tracking-wider text-gray-500 mb-2">keyword</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600 font-mono text-sm">go /</span>
+                            <input type="text" id="keyword" name="keyword" value="{{.Keyword}}" required placeholder="travel" autofocus
+                                class="w-full pl-14 pr-4 py-3 bg-surface-900 border border-surface-600 rounded-lg text-accent font-mono text-sm placeholder:text-gray-700 focus:border-accent/50 focus:outline-none focus:shadow-lg focus:shadow-accent/5 transition-all duration-200">
+                        </div>
+                    </div>
+
+                    <!-- URL -->
+                    <div>
+                        <label for="url" class="block text-[11px] font-mono uppercase tracking-wider text-gray-500 mb-2">destination</label>
+                        <input type="url" id="url" name="url" required placeholder="https://..."
+                            class="w-full px-4 py-3 bg-surface-900 border border-surface-600 rounded-lg text-gray-100 font-mono text-sm placeholder:text-gray-700 focus:border-accent/50 focus:outline-none focus:shadow-lg focus:shadow-accent/5 transition-all duration-200">
+                        <p class="text-[11px] font-mono text-gray-600 mt-2">parameters: {1}, {2} — e.g. https://github.com/{1}/{2}</p>
+                    </div>
+
+                    <!-- Profile -->
+                    <div>
+                        <label for="profile_id" class="block text-[11px] font-mono uppercase tracking-wider text-gray-500 mb-2">profile</label>
+                        <select id="profile_id" name="profile_id" 
+                            class="w-full px-4 py-3 bg-surface-900 border border-surface-600 rounded-lg text-gray-100 font-mono text-sm focus:border-accent/50 focus:outline-none transition-all duration-200">
+                            {{range .Profiles}}
+                            <option value="{{.ID}}">{{.Name}}</option>
+                            {{end}}
+                        </select>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex gap-3 pt-2">
+                        <a href="/ui/" class="flex-1 py-3 text-center font-mono text-sm text-gray-500 bg-surface-700 border border-surface-600 rounded-lg hover:text-gray-300 hover:border-gray-500 transition-all duration-200">cancel</a>
+                        <button type="submit" class="flex-1 py-3 font-mono font-medium text-sm bg-accent text-surface-900 rounded-lg hover:shadow-lg hover:shadow-accent/20 transition-all duration-200">create</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </body>
